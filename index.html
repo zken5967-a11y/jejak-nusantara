@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jejak Nusantara</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#090e13;
+ color:#f4e7c9;
+ font:17px Georgia;
+}
+
+button{
+ cursor:pointer;
+ color:inherit;
+ font:inherit;
+ background:#18262b;
+ border:1px solid #bd995b;
+ padding:12px 18px;
+ border-radius:6px;
+}
+
+button:hover{background:#69502e}
+
+#app{
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ padding:20px;
+}
+
+main{width:min(950px,100%)}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ font:12px Arial;
+ letter-spacing:2px;
+ color:#d7b87b;
+}
+
+.scene{
+ position:relative;
+ height:clamp(220px,40vw,370px);
+ overflow:hidden;
+ border:1px solid #796341;
+ border-radius:12px;
+ background:linear-gradient(#101e32,#314751 58%,#172a25);
+}
+
+.moon{
+ position:absolute;
+ top:10%;
+ right:18%;
+ width:85px;
+ aspect-ratio:1;
+ border-radius:50%;
+ background:#e9d5a2;
+ box-shadow:0 0 45px #e9d5a266;
+}
+
+.hill{
+ position:absolute;
+ bottom:0;
+ width:100%;
+ height:60%;
+ background:#172e29;
+ clip-path:polygon(0 45%,20% 12%,43% 55%,65% 5%,100% 50%,100% 100%,0 100%);
+}
+
+.hill.two{
+ height:45%;
+ background:#0c1a18;
+ clip-path:polygon(0 40%,30% 0,55% 50%,80% 10%,100% 35%,100% 100%,0 100%);
+}
+
+.temple{
+ position:absolute;
+ bottom:12%;
+ left:45%;
+ font-size:85px;
+ filter:drop-shadow(0 0 10px #e5b36b);
+ animation:float 4s ease-in-out infinite;
+}
+
+.fog{
+ position:absolute;
+ bottom:0;
+ width:100%;
+ height:25%;
+ background:linear-gradient(transparent,#9aab9a55);
+ animation:float 5s infinite alternate;
+}
+
+.stars{
+ position:absolute;
+ inset:0;
+ background-image:radial-gradient(white 1px,transparent 1px);
+ background-size:43px 47px;
+ opacity:.4;
+}
+
+@keyframes float{
+ 50%{transform:translateY(-10px)}
+}
+
+h1{
+ font-size:clamp(30px,6vw,60px);
+ margin:15px 0;
+}
+
+h2{color:#d9b77b}
+
+.panel{
+ padding:20px;
+ border:1px solid #4c4a3b;
+ margin-top:14px;
+ border-radius:12px;
+ background:#10191e;
+}
+
+.choices{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:20px;
+}
+
+.muted{
+ color:#a9a99d;
+ font:13px Arial;
+}
+
+#story{
+ line-height:1.8;
+ min-height:100px;
+}
+
+#progress{
+ height:3px;
+ background:#d5a960;
+ transition:width .5s;
+}
+
+footer{
+ margin-top:15px;
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.intro{
+ text-align:center;
+ animation:appear 1.5s;
+}
+
+@keyframes appear{
+ from{
+  opacity:0;
+  transform:translateY(12px);
+ }
+ to{
+  opacity:1;
+  transform:none;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+<main>
+
+<header>
+<span>✦ JEJAK NUSANTARA</span>
+<span id="chapter">CERITA INTERAKTIF</span>
+</header>
+
+<div class="scene">
+<div class="stars"></div>
+<div class="moon"></div>
+<div class="hill"></div>
+<div class="hill two"></div>
+<div class="temple" id="symbol">🏯</div>
+<div class="fog"></div>
+</div>
+
+<div id="progress" style="width:0"></div>
+
+<div class="panel intro" id="content">
+<p class="muted">
+SEBUAH PERJALANAN MENEMBUS INGATAN
+</p>
+
+<h1>JEJAK<br>NUSANTARA</h1>
+
+<p>
+Ketika legenda kembali berbisik,
+ke mana langkahmu akan membawa sejarah?
+</p>
+
+<div class="choices" style="justify-content:center">
+<button id="start">
+MULAI PETUALANGAN →
+</button>
+</div>
+</div>
+
+<footer>
+<button id="sound">Narasi: Mati</button>
+<button id="restart">Ulangi</button>
+<span class="muted">
+Fiksi terinspirasi kekayaan budaya Indonesia
+</span>
+</footer>
+
+</main>
+</div>
+
+<script>
+
+const scenes={
+
+awal:{
+ title:"01 — Bisikan dari Tanah Jawa",
+ icon:"🏯",
+ text:"Malam menyelimuti sebuah desa di Jawa. Seorang penjelajah muda bernama Arka menemukan lembaran tua di rumah kakeknya. Di sana tertulis: carilah jejak yang hilang, sebelum kisahnya ikut dilupakan. Dari kejauhan terdengar bunyi gamelan yang samar.",
+ choices:[
+  ["Mengikuti suara gamelan","gamelan"],
+  ["Memeriksa lembaran tua","peta"]
+ ]
+},
+
+gamelan:{
+ title:"02 — Suara di Balik Kabut",
+ icon:"🌳",
+ text:"Arka berjalan menuju hutan. Di sebuah pendopo kosong, ia melihat alat musik yang tampak terawat. Seorang penjaga muncul dan menjelaskan bahwa lagu lama menyimpan ingatan sebuah desa. Ia meminta Arka mendengarkan, bukan sekadar mencari benda berharga.",
+ choices:[
+  ["Dengarkan kisah penjaga","kisah"],
+  ["Lanjut menuju cahaya","cahaya"]
+ ]
+},
+
+peta:{
+ title:"02 — Peta yang Terlupakan",
+ icon:"🗺️",
+ text:"Lembaran itu ternyata peta perjalanan antarpulau. Ada gambar perahu, rumah adat dan tanda matahari. Catatan di pinggirnya mengingatkan Arka bahwa setiap tempat memiliki cerita yang tidak bisa dinilai dengan harta.",
+ choices:[
+  ["Ikuti tanda perahu","laut"],
+  ["Cari arti tanda matahari","cahaya"]
+ ]
+},
+
+kisah:{
+ title:"03 — Ingatan Sang Penjaga",
+ icon:"📜",
+ text:"Penjaga bercerita tentang warga yang dulu saling membantu merawat warisan desa. Kini sebagian cerita hampir terlupakan. Ia menawarkan Arka sebuah catatan untuk dibawa pulang dan dibagikan kepada generasi berikutnya.",
+ choices:[
+  ["Terima dan bagikan cerita","baik"],
+  ["Simpan hanya untuk diri sendiri","sunyi"]
+ ]
+},
+
+laut:{
+ title:"03 — Perjalanan ke Timur",
+ icon:"⛵",
+ text:"Peta membawa Arka ke pesisir. Nelayan mengisahkan perjalanan antarpulau dan pentingnya menjaga laut. Ia memberikan sebuah ukiran kayu sebagai pengingat bahwa perjalanan bukan hanya tentang tujuan.",
+ choices:[
+  ["Bagikan pelajaran itu","baik"],
+  ["Terus mencari harta","sunyi"]
+ ]
+},
+
+cahaya:{
+ title:"03 — Cahaya di Pendopo",
+ icon:"🏮",
+ text:"Cahaya berasal dari lentera di pendopo. Di dalamnya ada kumpulan kisah tentang keluarga, gotong royong dan tradisi. Arka menyadari bahwa warisan terbesar bukan benda yang tersembunyi, melainkan cerita yang tetap hidup.",
+ choices:[
+  ["Ajak warga menghidupkan cerita","baik"],
+  ["Pergi tanpa membagikannya","sunyi"]
+ ]
+},
+
+baik:{
+ title:"ENDING 01 — Jejak yang Hidup",
+ icon:"🌅",
+ text:"Arka pulang dan membagikan cerita yang ia temukan. Anak-anak mendengarkan, warga kembali mengingat tradisi mereka, dan jejak yang hampir hilang menemukan jalan baru. Nusantara hidup dalam orang-orang yang menjaga kisahnya. TAMAT.",
+ choices:[]
+},
+
+sunyi:{
+ title:"ENDING 02 — Jejak dalam Sunyi",
+ icon:"🌙",
+ text:"Arka pulang membawa pengetahuan, tetapi memilih menyimpannya sendiri. Waktu berlalu dan kisah itu perlahan memudar. Ia masih bisa mengubah pilihannya dengan memulai perjalanan lagi. TAMAT.",
+ choices:[]
+}
+
+};
+
+let current="awal";
+let narration=false;
+
+const content=document.querySelector("#content");
+const chapter=document.querySelector("#chapter");
+
+function speak(text){
+
+ if(!("speechSynthesis" in window)) return;
+
+ speechSynthesis.cancel();
+
+ if(!narration) return;
+
+ const voice=new SpeechSynthesisUtterance(text);
+
+ voice.lang="id-ID";
+ voice.rate=.88;
+
+ speechSynthesis.speak(voice);
+}
+
+function show(key){
+
+ current=key;
+
+ const scene=scenes[key];
+
+ document.querySelector("#symbol").textContent=scene.icon;
+
+ chapter.textContent=scene.title;
+
+ document.querySelector("#progress").style.width=
+ key==="awal"?"15%":
+ key==="baik"||key==="sunyi"?"100%":"60%";
+
+ content.className="panel intro";
+
+ content.innerHTML=`
+ <h2>${scene.title}</h2>
+ <p id="story"></p>
+ <div class="choices" id="choices"></div>
+ `;
+
+ document.querySelector("#story").textContent=scene.text;
+
+ const choices=document.querySelector("#choices");
+
+ scene.choices.forEach(([label,next])=>{
+
+  const button=document.createElement("button");
+
+  button.textContent=label;
+
+  button.onclick=()=>show(next);
+
+  choices.appendChild(button);
+
+ });
+
+ if(!scene.choices.length){
+
+  const button=document.createElement("button");
+
+  button.textContent="Main lagi";
+
+  button.onclick=reset;
+
+  choices.appendChild(button);
+ }
+
+ speak(scene.text);
+}
+
+function reset(){
+
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+ }
+
+ location.reload();
+}
+
+document.querySelector("#start").onclick=()=>{
+ show("awal");
+};
+
+document.querySelector("#restart").onclick=reset;
+
+document.querySelector("#sound").onclick=()=>{
+
+ narration=!narration;
+
+ document.querySelector("#sound").textContent=
+ "Narasi: "+(narration?"Nyala":"Mati");
+
+ if(document.querySelector("#story")){
+  speak(scenes[current].text);
+ }else if(narration){
+  speak("Jejak Nusantara. Sebuah perjalanan menembus ingatan.");
+ }
+};
+
+</script>
+
+</body>
+</html>
